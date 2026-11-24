@@ -1552,7 +1552,7 @@ function monthly() {
     if (e.kind === 'pc') m.pcs++; else m.parts++;
     m.revenue += e.revenue; m.profit += e.profit;
   });
-  return Object.values(map).sort((a, b) => b.k.localeCompare(a.k));
+  return Object.values(map).sort((a, b) => (a.k === 'sem-data') - (b.k === 'sem-data') || b.k.localeCompare(a.k));
 }
 
 /* ================= Cópia na nuvem (só quando a página roda dentro do Claude) =================
@@ -1998,12 +1998,30 @@ function monthlyHTML() {
   }).join('');
   const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro realizado nos últimos 6 meses">
     <line x1="0" x2="${W}" y1="${yOf(0)}" y2="${yOf(0)}" stroke="var(--line-2)" stroke-width="1"></line>${bars}</svg>`;
-  const list = rows.slice(0, 12).map(r => `<div class="row">
+  // Totais por ano
+  const years = {};
+  rows.forEach(r => {
+    const yk = r.k === 'sem-data' ? 'sem-data' : r.k.slice(0, 4);
+    const t = years[yk] || (years[yk] = { k: yk, pcs: 0, parts: 0, revenue: 0, profit: 0, months: 0 });
+    t.pcs += r.pcs; t.parts += r.parts; t.revenue += r.revenue; t.profit += r.profit; if (r.k !== 'sem-data') t.months++;
+  });
+  const yrows = Object.values(years).sort((a, b) => (a.k === 'sem-data') - (b.k === 'sem-data') || b.k.localeCompare(a.k));
+  const curY = now.slice(0, 4);
+  const yearList = yrows.map(t => `<div class="row">
+      <span class="main"><span class="title">${t.k === 'sem-data' ? 'Vendas sem data' : t.k === curY ? `${t.k} (até agora)` : t.k}</span>
+      <span class="sub">${[t.pcs ? plural(t.pcs, 'PC', 'PCs') : '', t.parts ? plural(t.parts, 'peça avulsa', 'peças avulsas') : ''].filter(Boolean).join(' + ')} · faturou ${money(t.revenue)}${t.months ? ` · média de ${money(t.profit / t.months)} por mês` : ''}</span></span>
+      <span class="end"><span class="v ${t.profit < 0 ? 'bad' : 'good'}">${money(t.profit)}</span><br><span class="muted small">${pct(t.revenue > 0 ? t.profit / t.revenue * 100 : null)}</span></span></div>`).join('');
+  const showAll = UI.allMonths || rows.length <= 12;
+  const list = (showAll ? rows : rows.slice(0, 12)).map(r => `<div class="row">
       <span class="main"><span class="title">${r.k === 'sem-data' ? 'Vendas sem data' : monthLong(r.k)}</span>
       <span class="sub">${[r.pcs ? plural(r.pcs, 'PC', 'PCs') : '', r.parts ? plural(r.parts, 'peça avulsa', 'peças avulsas') : ''].filter(Boolean).join(' + ')} · faturou ${money(r.revenue)}</span></span>
       <span class="end"><span class="v ${r.profit < 0 ? 'bad' : 'good'}">${money(r.profit)}</span><br><span class="muted small">${pct(r.revenue > 0 ? r.profit / r.revenue * 100 : null)}</span></span></div>`).join('');
   return `<div class="panel"><div class="label" style="margin-bottom:6px">Lucro realizado, últimos 6 meses</div>${chart}</div>
-    <div class="list" style="margin-top:10px">${list}</div>`;
+    <div class="label" style="margin:14px 2px 6px">Por ano</div>
+    <div class="list">${yearList}</div>
+    <div class="label" style="margin:14px 2px 6px">Por mês</div>
+    <div class="list">${list}</div>
+    ${rows.length > 12 ? `<button class="btn" style="width:100%;margin-top:8px" data-a="months-all">${showAll ? 'Mostrar só os últimos 12 meses' : `Ver todos os meses (${rows.length})`}</button>` : ''}`;
 }
 
 /* ---------- PCs ---------- */
@@ -3547,6 +3565,7 @@ const A = {
   'goto-pcs': t => { UI.pcFilter = t.dataset.f; UI.tab = 'pcs'; saveUI(); render(); window.scrollTo(0, 0); },
   'goto-sec': t => { UI.open[t.dataset.id] = true; saveUI(); render(); const el = $('#sec-' + t.dataset.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'goto-pc': t => gotoPC(t.dataset.id),
+  'months-all': () => { UI.allMonths = !UI.allMonths; render(); },
   'cmp-filter': t => { UI.cmpFilter = t.dataset.f; saveUI(); render(); },
   'native-listener': () => { nativeCall('openListenerSettings'); toast('Ligue o PCs Gamer na lista e volte para o app.'); },
   'native-notif': () => { nativeCall('requestNotifications'); },

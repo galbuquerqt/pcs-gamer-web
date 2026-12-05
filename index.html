@@ -532,7 +532,7 @@ rtx 5050|130|2|8;rtx 5060 ti|180|3|8;rtx 5060|145|3|8;rtx 5070 ti|300|5;rtx 5070
 rx 460|75|1;rx 470|120|1;rx 480|150|2;rx 550|50|0;rx 560|75|1;rx 570|150|2;rx 580|185|2;rx 590|225|2;vega 56|210|3;vega 64|295|3;
 rx 5500 xt|130|2|8;rx 5600 xt|150|3;rx 5700 xt|225|3;rx 5700|180|3;rx 6400|53|1|4;rx 6500 xt|107|1|4;rx 6600 xt|160|3|8;rx 6600|132|3|8;rx 6650 xt|180|3|8;
 rx 6700 xt|230|4;rx 6700|175|3;rx 6750 xt|250|4;rx 6800 xt|300|5;rx 6800|250|4;rx 6900 xt|300|5;rx 6950 xt|335|5;
-rx 7600 xt|190|3|8;rx 7600|165|3|8;rx 7700 xt|245|4;rx 7800 xt|263|4;rx 7900 gre|260|5;rx 7900 xtx|355|5;rx 7900 xt|315|5;rx 9060 xt|160|3|16;rx 9060|132|3|16;rx 9070 xt|304|5;rx 9070 gre|220|4;rx 9070|220|5;
+rx 7600 xt|190|3|8;rx 7600|165|3|8;rx 7700 xt|245|4;rx 7800 xt|263|4;rx 7900 gre|260|5;rx 7900 xtx|355|5;rx 7900 xt|315|5;rx 9050|92|2|16;rx 9060 xt|160|3|16;rx 9060|132|3|16;rx 9070 xt|304|5;rx 9070 gre|220|4;rx 9070|220|5;
 arc a380|75|1|8;arc a580|175|2|8;arc a750|225|3;arc a770|225|3;arc b570|150|3|8;arc b580|190|3|8`;
 const GPU_PRETTY = { gt: 'GT', gtx: 'GTX', rtx: 'RTX', rx: 'RX', arc: 'Arc', vega: 'Vega', ti: 'Ti', super: 'Super', xt: 'XT', xtx: 'XTX', gre: 'GRE' };
 const GPUS = (() => {
@@ -756,7 +756,7 @@ function offerPrice(text) {
 const GPU_VRAM = {
   'gt 1030': [2, 4], 'gtx 1050': [2, 3], 'gtx 1060': [3, 6], 'rtx 2060': [6, 12], 'rtx 3050': [6, 8], 'rtx 3060': [8, 12], 'rtx 3080': [10, 12],
   'rtx 4060 ti': [8, 16], 'rtx 5060 ti': [8, 16], 'rx 470': [4, 8], 'rx 480': [4, 8], 'rx 550': [2, 4], 'rx 560': [2, 4], 'rx 570': [4, 8],
-  'rx 580': [4, 8], 'rx 5500 xt': [4, 8], 'rx 6500 xt': [4, 8], 'rx 9060 xt': [8, 16], 'arc a770': [8, 16],
+  'rx 580': [4, 8], 'rx 5500 xt': [4, 8], 'rx 6500 xt': [4, 8], 'rx 9050': [4, 8], 'rx 9060 xt': [8, 16], 'arc a770': [8, 16],
 };
 // Memória da placa escrita no texto ("16GB", "8 GB", "8G", "12GB GDDR6"), só entre as versões que existem
 function gpuVram(text, sizes) {
